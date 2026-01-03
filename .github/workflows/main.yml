@@ -1,0 +1,34 @@
+name: Script Workflow (Lint, Security, Test, Env)
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    env:
+      REQUIRED_VAR: "workflow_value"
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Lint & Security
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck flawfinder
+          shellcheck scripts/my-script.sh
+          flawfinder scripts/my-script.sh
+      
+      - name: Execute Test Script
+        run: ./scripts/my-script.sh
+
+  package-and-deploy:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: script-artifact
+          path: scripts/
